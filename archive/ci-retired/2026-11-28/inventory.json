@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-28",
+  "repository": "Skyelabz210/astrology_remastered",
+  "source_commit": "ad0c8380f02b1d0c4f05a3e00726be3bc9680058",
+  "source_branch": "main",
+  "owner_instruction": "Retire CI; preserve only the named NINE65_v7 floating-point detection step.",
+  "definitions": [
+    {
+      "original_path": ".github/workflows/ci.yml",
+      "archive_path": "archive/ci-retired/2026-11-28/github-workflows/ci.yml",
+      "blob_sha": "9d45e528982b8eebd5c8cc2d25f28301273458c3",
+      "retained_float_step": false
+    }
+  ]
+}
