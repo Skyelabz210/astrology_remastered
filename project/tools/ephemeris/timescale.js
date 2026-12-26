@@ -293,39 +293,22 @@ export function gmstDeg(jdUt1) {
 
 /**
  * Greenwich Apparent Sidereal Time, in degrees, in [0, 360): GMST plus the
- * equation of the equinoxes, EqEq = Δψ·cos(ε), where Δψ is nutation in
- * longitude and ε is the obliquity of the ecliptic.
+ * equation of the equinoxes, EqEq = Δψ·cos(ε), where Δψ is the nutation in
+ * longitude and ε the TRUE obliquity of the ecliptic.
  *
- * Δψ here uses only the two dominant terms of the ~106-term IAU 1980
- * nutation series (Meeus ch. 22 gives a widely-used 4-term ~0.5″-accurate
- * reduction; this keeps the largest 2 of those 4, as specified for this
- * module):
+ * Δψ and ε come from nutationArcsec() and trueObliquityDeg() below: the 20
+ * largest terms of the IAU 1980 nutation series (Meeus, "Astronomical
+ * Algorithms" ch. 22, table 22.A), good to about 0.05″.
  *
- *   Δψ ≈ −17.20″·sin(Ω) − 1.32″·sin(2L)        [arcseconds]
- *   Ω  = 125.04452 − 1934.136261·T              [deg]  (Moon's ascending node)
- *   L  = 280.4665  + 36000.7698·T               [deg]  (Sun's mean longitude)
- *   T  = (jdTt − 2451545.0) / 36525              [Julian centuries, TT]
- *
- * ε is taken as the mean obliquity (meanObliquityDeg(jdTt)) rather than the
- * true (nutated) obliquity ε + Δε — using mean instead of true obliquity in
- * the cos(ε) factor alone changes EqEq by ~ Δψ·sin(ε)·Δε ≈ 17″×0.4×9″ in
- * angle units ≈ 0.0003″, i.e. genuinely sub-milliarcsecond and safely
- * negligible.
- *
- * IMPORTANT ACCURACY CORRECTION vs. this module's originating brief: dropping
- * the series down to *only* these 2 terms (out of the 4-term ~0.5″ Meeus
- * reduction, itself out of the full ~106-term series) is NOT a
- * sub-milliarcsecond truncation — it was verified during development (by
- * comparing against both the 4-term Meeus reduction and against
- * astronomy-engine's full-nutation SiderealTime() at the Meeus 12.a epoch)
- * to cost on the order of 0.3″-0.5″ in the equation of the equinoxes (e.g.
- * ≈0.42″ vs. the 4-term reduction, ≈0.4″ vs. full nutation, at JD
- * 2446895.5). That is arcsecond-scale, not sub-mas. The sub-mas claim is
- * accurate only for the separate mean-vs-true-obliquity substitution
- * described above. Callers needing GAST to better than ~0.5″ (e.g. for
- * house-cusp or rise/set computations near the arcsecond level) should
- * upgrade this function to the full 4-term reduction or a proper IAU 1980/
- * 2000 nutation series rather than relying on the 2-term result as-is.
+ * HISTORY. Until 26 December 2026 this function kept only the two dominant
+ * terms (−17.20″·sin Ω − 1.32″·sin 2L) with the mean obliquity. That cost
+ * 0.3″–0.5″ in the equation of the equinoxes: ≈0.42″ against the 4-term
+ * Meeus reduction and ≈0.4″ against astronomy-engine's SiderealTime() at
+ * JD 2446895.5, and 0.32″ against an exact-integer evaluation of the
+ * 20-term model at the default birth chart (1980-10-21T21:31Z). This version
+ * agrees with that evaluation to under 0.01″, and with Meeus's Example 12.a
+ * apparent sidereal time (13h10m46.1351s) to under 0.1″ — see
+ * project/test/timescale.test.js.
  *
  * @param {number} jdUt1 - Julian Day referenced to UT1 (≈ UTC here); used
  *   for the GMST term.
@@ -335,13 +318,52 @@ export function gmstDeg(jdUt1) {
  */
 export function gastDeg(jdUt1, jdTt) {
   const gmst = gmstDeg(jdUt1);
-  const T = (jdTt - 2451545.0) / 36525;
-  const omega = normalizeDeg(125.04452 - 1934.136261 * T);
-  const L = normalizeDeg(280.4665 + 36000.7698 * T);
-  const dPsiArcsec = -17.2 * Math.sin(omega * DEG2RAD) - 1.32 * Math.sin(2 * L * DEG2RAD);
-  const epsDeg = meanObliquityDeg(jdTt);
-  const eqEqDeg = (dPsiArcsec / 3600) * Math.cos(epsDeg * DEG2RAD);
+  const { dPsi } = nutationArcsec(jdTt);
+  const eqEqDeg = (dPsi / 3600) * Math.cos(trueObliquityDeg(jdTt) * DEG2RAD);
   return normalizeDeg(gmst + eqEqDeg);
+}
+
+// IAU 1980 nutation, the 20 largest terms (Meeus, "Astronomical Algorithms", table 22.A), constant coefficients.
+// Multiples of (D, M, M', F, Omega); longitude and obliquity coefficients in 0.0001 arcsecond.
+const NUTATION_TERMS = [
+  [0, 0, 0, 0, 1, -171996, 92025], [-2, 0, 0, 2, 2, -13187, 5736], [0, 0, 0, 2, 2, -2274, 977],
+  [0, 0, 0, 0, 2, 2062, -895], [0, 1, 0, 0, 0, 1426, 54], [0, 0, 1, 0, 0, 712, -7],
+  [-2, 1, 0, 2, 2, -517, 224], [0, 0, 0, 2, 1, -386, 200], [0, 0, 1, 2, 2, -301, 129],
+  [-2, -1, 0, 2, 2, 217, -95], [-2, 0, 1, 0, 0, -158, 0], [-2, 0, 0, 2, 1, 129, -70],
+  [0, 0, -1, 2, 2, 123, -53], [2, 0, 0, 0, 0, 63, 0], [0, 0, 1, 0, 1, 63, -33],
+  [2, 0, -1, 2, 2, -59, 26], [0, 0, -1, 0, 1, -58, 32], [0, 0, 1, 2, 1, -51, 27],
+  [-2, 0, 2, 0, 0, 48, 0], [0, 0, -2, 2, 1, 46, -24],
+];
+
+/**
+ * Nutation in longitude and in obliquity, in arcseconds (20 largest IAU 1980 terms; about 0.05 arcsecond).
+ * @param {number} jdTt - Julian Day referenced to Terrestrial Time.
+ * @returns {{dPsi: number, dEps: number}}
+ */
+export function nutationArcsec(jdTt) {
+  const T = (jdTt - 2451545.0) / 36525;
+  const D = 297.85036 + 445267.111480 * T - 0.0019142 * T * T + (T * T * T) / 189474;
+  const M = 357.52772 + 35999.050340 * T - 0.0001603 * T * T - (T * T * T) / 300000;
+  const Mp = 134.96298 + 477198.867398 * T + 0.0086972 * T * T + (T * T * T) / 56250;
+  const F = 93.27191 + 483202.017538 * T - 0.0036825 * T * T + (T * T * T) / 327270;
+  const Om = 125.04452 - 1934.136261 * T + 0.0020708 * T * T + (T * T * T) / 450000;
+  let dPsi = 0, dEps = 0;
+  for (const [d, m, mp, f, om, cp, ce] of NUTATION_TERMS) {
+    const a = (d * D + m * M + mp * Mp + f * F + om * Om) * DEG2RAD;
+    dPsi += cp * Math.sin(a);
+    dEps += ce * Math.cos(a);
+  }
+  return { dPsi: dPsi / 10000, dEps: dEps / 10000 };
+}
+
+/**
+ * True obliquity of the ecliptic, in degrees: the mean obliquity plus the nutation in obliquity.
+ * House cusps are taken on the true ecliptic (as Swiss Ephemeris does).
+ * @param {number} jdTt - Julian Day referenced to Terrestrial Time.
+ * @returns {number}
+ */
+export function trueObliquityDeg(jdTt) {
+  return meanObliquityDeg(jdTt) + nutationArcsec(jdTt).dEps / 3600;
 }
 
 // ---------------------------------------------------------------------------

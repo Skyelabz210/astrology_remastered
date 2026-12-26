@@ -9,7 +9,7 @@
 // src/core/).
 //
 // Depends only on the three documented exports of ./timescale.js
-// (gastDeg, meanObliquityDeg — jdUt1/jdTt themselves are supplied by the
+// (gastDeg, trueObliquityDeg — jdUt1/jdTt themselves are supplied by the
 // caller, already computed via timescale.js's julianDayUTC/ttFromUtc). No
 // other repo dependency; this is a self-contained spherical-astronomy
 // module.
@@ -57,6 +57,15 @@
 // re-derive from first principles alone (Koch and Topocentric's exact
 // historical formulas in particular — see their function comments), the
 // comment says so explicitly and states what was verified against instead.
+//
+// UPDATE 26 December 2026. That attribution has been confirmed by removing its
+// cause: this module now takes the TRUE obliquity (trueObliquityDeg) and a
+// 20-term apparent sidereal time from timescale.js. Against the same recorded
+// Swiss Ephemeris references (5 charts x 8 systems x 12 cusps) the worst
+// residual fell from 12.423″ to 0.068″. On the default birth chart the cusps
+// were also checked against exact-integer cusp cells (each cusp decided to its
+// arcsecond by integer sign tests): before the change 4 of 24 Placidus and
+// Regiomontanus cusps fell inside their cell, after it 24 of 24.
 //
 // The general "house circle" construction (Regiomontanus, Campanus): both
 // systems place a cusp where a great circle through the North and South
@@ -175,7 +184,7 @@
 // their existing conservative polar policy; supporting the Ascendant does
 // not establish every quadrant construction there.
 
-import { gastDeg, meanObliquityDeg, ttFromUtc } from "./timescale.js";
+import { gastDeg, trueObliquityDeg, ttFromUtc } from "./timescale.js";
 
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
@@ -274,7 +283,7 @@ function ramcDeg(jdUt1, jdTt, lngDeg) {
  * the correct atan2 branch for the Ascendant.
  *
  * @param {number} jdUt1 - Julian Day (UT1 ≈ UTC), passed straight to gastDeg().
- * @param {number} jdTt - Julian Day (TT), passed to gastDeg()/meanObliquityDeg().
+ * @param {number} jdTt - Julian Day (TT), passed to gastDeg()/trueObliquityDeg().
  * @param {number} latDeg - geographic latitude, degrees, north positive.
  * @param {number} lngDeg - geographic longitude, degrees, EAST positive.
  * @returns {{ascDeg: number, mcDeg: number}}
@@ -285,7 +294,7 @@ export function ascMc(jdUt1, jdTt, latDeg, lngDeg) {
     throw new RangeError("Valid times and geographic coordinates are required");
   if (Math.abs(latDeg) === 90) throw new RangeError("A rising Ascendant is undefined at the geographic poles");
   const theta = ramcDeg(jdUt1, jdTt, lngDeg); // RAMC
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
 
   const thetaRad = theta * DEG2RAD;
   const epsRad = eps * DEG2RAD;
@@ -353,7 +362,7 @@ export function placidusCusps(jdUt1, jdTt, latDeg, lngDeg) {
 
   const { ascDeg, mcDeg } = ascMc(jdUt1, jdTt, latDeg, lngDeg);
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
 
   // Cusps 11 and 12 trisect the diurnal semi-arc (rising -> MC), 11 nearer
   // MC (1/3 of the way back from MC) and 12 nearer ASC (2/3 of the way).
@@ -515,7 +524,7 @@ export function regiomontanusCusps(jdUt1, jdTt, latDeg, lngDeg) {
     throw new PolarLatitudeError(latDeg, "Regiomontanus");
   }
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
   const cusps = [];
   for (let h = 1; h <= 12; h++) {
     const off = -stepFromMc(h); // base point's hour angle is EAST of the meridian
@@ -543,7 +552,7 @@ export function campanusCusps(jdUt1, jdTt, latDeg, lngDeg) {
     throw new PolarLatitudeError(latDeg, "Campanus");
   }
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
   const cusps = [];
   for (let h = 1; h <= 12; h++) {
     const v = normalizeDeg(-30 * (h - 1));
@@ -571,7 +580,7 @@ export function alcabitiusCusps(jdUt1, jdTt, latDeg, lngDeg) {
   }
   const { ascDeg, mcDeg } = ascMc(jdUt1, jdTt, latDeg, lngDeg);
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
 
   const decAsc = declinationOfEclipticLongitude(ascDeg, eps);
   const sda = semiDiurnalArcDeg(latDeg, decAsc);
@@ -642,7 +651,7 @@ export function kochCusps(jdUt1, jdTt, latDeg, lngDeg) {
   }
   const { ascDeg, mcDeg } = ascMc(jdUt1, jdTt, latDeg, lngDeg);
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
 
   const decMc = declinationOfEclipticLongitude(mcDeg, eps);
   const sdaMc = semiDiurnalArcDeg(latDeg, decMc); // = 90 + AD(MC)
@@ -694,7 +703,7 @@ export function topocentricCusps(jdUt1, jdTt, latDeg, lngDeg) {
   }
   const { ascDeg, mcDeg } = ascMc(jdUt1, jdTt, latDeg, lngDeg);
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
 
   const cusp11 = ascendantAtRamcScaled(theta - 60, latDeg, eps, 1 / 3);
   const cusp12 = ascendantAtRamcScaled(theta - 30, latDeg, eps, 2 / 3);
@@ -737,7 +746,7 @@ export function topocentricCusps(jdUt1, jdTt, latDeg, lngDeg) {
  */
 export function meridianCusps(jdUt1, jdTt, latDeg, lngDeg) {
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
   const cusps = [];
   for (let h = 1; h <= 12; h++) {
     cusps.push(eclipticLongitudeFromRA(theta + stepFromMc(h), eps));
@@ -762,7 +771,7 @@ export function meridianCusps(jdUt1, jdTt, latDeg, lngDeg) {
  */
 export function morinusCusps(jdUt1, jdTt, latDeg, lngDeg) {
   const theta = ramcDeg(jdUt1, jdTt, lngDeg);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
   const cusps = [];
   for (let h = 1; h <= 12; h++) {
     cusps.push(eclipticLongitudeFromEquatorRA(theta + stepFromMc(h), eps));
@@ -871,7 +880,7 @@ export function ascMcFromDate(date, latDeg, lngDeg) {
 export function vertexFromDate(date, latDeg, lngDeg) {
   if(!Number.isFinite(date.getTime()) || !Number.isFinite(latDeg) || Math.abs(latDeg)>=90 || !Number.isFinite(lngDeg) || Math.abs(lngDeg)>180)return null;
   const jd=date.getTime()/86400000+2440587.5,tt=ttFromUtc(jd);
-  const theta=(gastDeg(jd,tt)+lngDeg)*Math.PI/180,phi=latDeg*Math.PI/180,eps=meanObliquityDeg(tt)*Math.PI/180;
+  const theta=(gastDeg(jd,tt)+lngDeg)*Math.PI/180,phi=latDeg*Math.PI/180,eps=trueObliquityDeg(tt)*Math.PI/180;
   const a=Math.sin(phi)*Math.cos(theta),b=Math.cos(phi)*Math.sin(eps)-Math.sin(phi)*Math.sin(theta)*Math.cos(eps);
   if(Math.hypot(a,b)<1e-12)return null;
   let lambda=Math.atan2(a,b);

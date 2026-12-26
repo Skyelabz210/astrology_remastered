@@ -4,7 +4,7 @@ import * as Astronomy from 'astronomy-engine';
 import * as AstroCore from '../../src/present/astro-core.js';
 import * as Houses from '../../tools/ephemeris/houses.js';
 import * as Transits from '../../src/astro/transits.js';
-import { gastDeg, meanObliquityDeg, ttFromUtc } from '../../tools/ephemeris/timescale.js';
+import { gastDeg, trueObliquityDeg, ttFromUtc } from '../../tools/ephemeris/timescale.js';
 const source = readFileSync(new URL('../../astro.jsx', import.meta.url), 'utf8');
 function sandbox(houses = Houses) {
   const sb = { Astronomy, AstroCore, Houses: houses, Transits, Date, Math, console };
@@ -72,7 +72,8 @@ export function run() {
   }
   const jdUt = 2451545, jdTt = ttFromUtc(jdUt);
   let degenerate;
-  try { Houses.ascMc(jdUt, jdTt, 90 - meanObliquityDeg(jdTt), 270 - gastDeg(jdUt, jdTt)); }
+  // the degenerate latitude is 90° minus the obliquity the solver itself takes (the true one, since 26 Dec 2026)
+  try { Houses.ascMc(jdUt, jdTt, 90 - trueObliquityDeg(jdTt), 270 - gastDeg(jdUt, jdTt)); }
   catch (error) { degenerate = error; }
   t('coincident horizon and ecliptic refuse an arbitrary angle', degenerate instanceof RangeError && degenerate.message.includes('coincide'));
   for (const dateISO of ['1900-01-01T12:00:00Z', '1980-10-21T21:31:00Z', '2000-01-01T12:00:00Z', '2026-04-01T12:00:00Z', '2050-01-01T12:00:00Z']) {

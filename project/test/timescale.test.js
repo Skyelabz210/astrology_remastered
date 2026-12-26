@@ -9,6 +9,8 @@ import {
   ttFromUtc,
   gmstDeg,
   gastDeg,
+  nutationArcsec,
+  trueObliquityDeg,
   meanObliquityDeg,
 } from "../tools/ephemeris/timescale.js";
 
@@ -112,15 +114,9 @@ export function run() {
     `eps0=${eps0} eps+1cy=${epsPlus1Century}`);
 
   // ── gastDeg — structural checks ─────────────────────────────────
-  // No independently-published GAST reference value was specified for this
-  // package; these are smoke/sanity checks on structure and magnitude, cross
-  // checked during development (not asserted here) against
-  // astronomy-engine's full-nutation SiderealTime() at the same epoch, which
-  // gave GAST=197.69226°, i.e. an equation of the equinoxes of about -3.36″
-  // — consistent in sign and order of magnitude with the ~-3.78″ this
-  // 2-term implementation produces at that epoch (see the "IMPORTANT
-  // ACCURACY CORRECTION" note in gastDeg()'s JSDoc for the verified
-  // magnitude of the truncation).
+  // Structure and magnitude here; the value itself is checked against Meeus's
+  // Example 12.a apparent sidereal time further down. (astronomy-engine's
+  // full-nutation SiderealTime() gives GAST=197.69226° at this epoch.)
   const gast1987 = gastDeg(2446895.5, jdTt1987);
   t("gastDeg output is normalized into [0, 360)", gast1987 >= 0 && gast1987 < 360, `got ${gast1987}`);
   const eqEqArcsec = (gast1987 - gmst) * 3600;
@@ -129,6 +125,24 @@ export function run() {
   // difference is safe here (no wraparound risk at this magnitude).
   t("equation of the equinoxes (GAST-GMST) is within a few arcsec at the 1987 epoch",
     Math.abs(eqEqArcsec) < 10, `got ${eqEqArcsec}″`);
+
+  // ── nutation, true obliquity, apparent sidereal time — Meeus Examples 22.a and 12.a ──
+  // Meeus, "Astronomical Algorithms" 2nd ed., Example 22.a (1987 April 10, 0h TD,
+  // JDE 2446895.5): Δψ = −3.788″, Δε = +9.443″ from the full series. The 20-term
+  // series here must sit within 0.05″ of both.
+  const nut = nutationArcsec(2446895.5);
+  t("nutationArcsec: Δψ within 0.05″ of Meeus Ex.22.a (−3.788″)",
+    Math.abs(nut.dPsi - (-3.788)) < 0.05, `got ${nut.dPsi}″`);
+  t("nutationArcsec: Δε within 0.05″ of Meeus Ex.22.a (+9.443″)",
+    Math.abs(nut.dEps - 9.443) < 0.05, `got ${nut.dEps}″`);
+  t("trueObliquityDeg = meanObliquityDeg + Δε",
+    Math.abs((trueObliquityDeg(2446895.5) - meanObliquityDeg(2446895.5)) * 3600 - nut.dEps) < 1e-6,
+    `got ${(trueObliquityDeg(2446895.5) - meanObliquityDeg(2446895.5)) * 3600}″`);
+  // Example 12.a: apparent sidereal time at Greenwich, 1987 April 10 0h UT, is
+  // 13h10m46.1351s = 197.69222958°.
+  const gastMeeus = (13 + 10 / 60 + 46.1351 / 3600) * 15;
+  t("gastDeg within 0.1″ of Meeus Ex.12.a apparent sidereal time (13h10m46.1351s)",
+    Math.abs(gast1987 - gastMeeus) * 3600 < 0.1, `got ${gast1987}°, Meeus ${gastMeeus}°, diff ${(gast1987 - gastMeeus) * 3600}″`);
 
   return R;
 }

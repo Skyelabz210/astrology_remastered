@@ -46,6 +46,10 @@
 // the ASC/MC baseline itself, rather than concentrated in one system (which
 // is what a genuine formula bug would look like).
 //
+// UPDATE 26 December 2026: the module now takes the TRUE obliquity and a 20-term
+// apparent sidereal time. The worst residual against the same references is
+// 0.068″ (was 12.423″), and a second assertion below holds it under 0.5″.
+//
 // So the numerical-validation picture for THIS file is now:
 //   1. EXACT, hand-derived analytic reference at latDeg=0 (WP-11, kept
 //      below) — real math, ε-independent, not swisseph-dependent at all.
@@ -74,7 +78,7 @@ import {
   POLAR_FALLBACK_POLICY,
   PolarLatitudeError,
 } from "../tools/ephemeris/houses.js";
-import { julianDayUTC, ttFromUtc, gastDeg, meanObliquityDeg } from "../tools/ephemeris/timescale.js";
+import { julianDayUTC, ttFromUtc, gastDeg, trueObliquityDeg } from "../tools/ephemeris/timescale.js";
 import { porphyryCusps } from "../src/core/variants.js";
 
 function near(actual, expected, tol) {
@@ -173,7 +177,7 @@ export function run() {
 
   const jdUt1 = julianDayUTC("2004-06-08T08:20:00Z"); // WP-09 fixture #13 epoch (polar-path stress instant, used here only as an arbitrary real epoch, not for its polar-fixture role)
   const jdTt = ttFromUtc(jdUt1);
-  const eps = meanObliquityDeg(jdTt);
+  const eps = trueObliquityDeg(jdTt);
   const gast = gastDeg(jdUt1, jdTt);
 
   // Helper: pick a longitude that makes RAMC (GAST + lng, normalized) equal
@@ -657,6 +661,11 @@ export function run() {
     t(
       `worst observed swisseph residual across all 5 charts x 8 systems x 12 cusps (540 comparisons) is well inside ${TOLERANCE_ARCSEC}″`,
       maxObservedArcsec <= TOLERANCE_ARCSEC,
+      `max=${maxObservedArcsec.toFixed(3)}″ at ${maxObservedWhere}`
+    );
+    t(
+      "worst observed swisseph residual is under 0.5″ now that the solver takes the true obliquity (was 12.423″ with the mean obliquity)",
+      maxObservedArcsec <= 0.5,
       `max=${maxObservedArcsec.toFixed(3)}″ at ${maxObservedWhere}`
     );
 
