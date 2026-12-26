@@ -1,0 +1,203 @@
+/* ============================================================
+   globe.css — the birthplace globe (globe.jsx)
+
+   Colours, fonts and radii come from the page tokens in styles.css
+   (--ink, --ink-2, --ink-dim, --line-2, --serif, --sans, --mono). The
+   canvas palette is in globe.jsx (it cannot read CSS variables cheaply).
+   ============================================================ */
+
+.glb-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+/* The disc. touch-action: pan-y — a vertical swipe starting on the globe scrolls
+   the page (the old `none` made the globe a scroll trap on phones, where it
+   fills the screen width); a sideways drag turns it, and the tilt and zoom
+   buttons below cover everything a vertical drag would have done. */
+.glb {
+  position: relative;
+  border-radius: 50%;
+  max-width: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+.glb.is-dragging { cursor: grabbing; }
+.glb.is-over-pin { cursor: pointer; }
+.glb:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 5px; }
+.glb-canvas {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* "Several places here — which one?" Sits under the globe, never over the spot
+   that was tapped (see openChooser in globe.jsx). */
+.glb-chooser {
+  width: 100%;
+  max-width: 340px;
+  padding: 6px;
+  background: oklch(0.14 0.010 60);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: 0 12px 30px oklch(0.05 0 0 / 0.6);
+}
+.glb-chooser-head {
+  padding: 6px 8px 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.glb-chooser-list { margin: 0; padding: 0; list-style: none; }
+.glb-chooser-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.glb-chooser-opt:hover,
+.glb-chooser-opt:focus-visible { background: oklch(0.20 0.010 60); color: var(--ink); outline: none; }
+.glb-chooser-opt:focus-visible { box-shadow: inset 0 0 0 1.5px var(--ink-dim); }
+.glb-chooser-region,
+.glb-chooser-km {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.glb-chooser-more {
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-dim);
+}
+.glb-chooser-actions { display: flex; gap: 6px; margin-top: 4px; }
+.glb-chooser-zoom {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.glb-chooser-zoom:hover,
+.glb-chooser-zoom:focus-visible { color: var(--ink); border-color: var(--ink-dim); outline: none; }
+
+/* Turn / tilt / zoom / re-centre. Also the drag-free way to move the globe. */
+.glb-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.glb-tool-sep { width: 8px; }
+.glb-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.glb-tool:hover { color: var(--ink); border-color: var(--ink-dim); }
+.glb-tool:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+.glb-tool svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (pointer: coarse) {
+  .glb-tools { gap: 4px; }
+  .glb-tool-sep { width: 4px; }
+  .glb-tool { width: 44px; height: 44px; }
+  .glb-tool svg { width: 18px; height: 18px; }
+}
+
+/* What is chosen (or being pointed at). Height is reserved so the page does not
+   jump as the pointer moves between places. */
+.glb-readout {
+  min-height: 56px;
+  max-width: 100%;
+  text-align: center;
+}
+.glb-readout-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink);
+}
+.glb-readout-meta {
+  max-width: 340px;
+  margin: 4px auto 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  color: var(--ink-dim);
+}
+.glb-note,
+.glb-hint {
+  max-width: 340px;
+  margin: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+.glb-note { color: var(--ink-2); }
+.glb-hint { color: var(--ink-dim); }
+/* Announces the chosen place to screen readers without showing it twice. */
+.glb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glb-tool { transition: none; }
+}

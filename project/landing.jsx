@@ -195,7 +195,6 @@ function Landing({
   const [place,    setPlace]    = React.useState(() => { const key = initial?.place ?? (isPartner ? "San Antonio · TX" : DEFAULT_CITY_KEY); const city = findCity(key); return city ? cityKey(city) : key; });
   const [subjectName, setSubjectName] = React.useState(initial?.subjectName ?? (isPartner ? "" : "You"));
   const [timeUnknown, setTimeUnknown] = React.useState(initial?.timeUnknown ?? false);
-  const [hoverKey, setHoverKey] = React.useState(null);
   const [formError, setFormError] = React.useState(null);
 
   // Whether the ElevenLabs narration path is actually live right now — the
@@ -431,7 +430,7 @@ function Landing({
                 onChange={setPlace}
                 placeholder="type a city or military base…"
               />
-              <p className="lf-hint">…or hold and drag the globe in any direction, then choose a city pin. Only a listed location is committed.</p>
+              <p className="lf-hint">…or pick it on the globe: drag to turn, zoom in, then tap a pin. Only listed places can be chosen.</p>
             </fieldset>
 
             <button type="submit" className="lf-submit" aria-label={isPartner ? "Read the relationship" : isHcrm ? "Build the register map" : "Cast the spread"}>
@@ -488,8 +487,6 @@ function Landing({
             size={500}
             selectedKey={place}
             onSelect={setPlace}
-            hoverKey={hoverKey}
-            onHoverKey={setHoverKey}
           />
 
         </section>

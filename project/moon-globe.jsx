@@ -1,6 +1,6 @@
 // The +z hemisphere faces the viewer. Lighting stays in the observer frame;
 // rotating surface dots must never rotate the terminator away from its phase.
-function MoonPhaseGlobe({ size = 500, mode = 'earth', selectedKey, onSelect, hoverKey, onHoverKey, currentDate }) {
+function MoonPhaseGlobe({ size = 500, mode = 'earth', selectedKey, onSelect, currentDate }) {
   const wrapperRef = React.useRef(null);
   const [earthSize, setEarthSize] = React.useState(size);
   React.useEffect(() => { const node = wrapperRef.current; const update = () => setEarthSize(Math.max(200, Math.min(size, node.clientWidth))); update(); const observer = new ResizeObserver(update); observer.observe(node); return () => observer.disconnect(); }, [size]);
@@ -55,7 +55,7 @@ function MoonPhaseGlobe({ size = 500, mode = 'earth', selectedKey, onSelect, hov
       {phase && <span>{phase.phase} · {(phase.illuminationFloat * 100).toFixed(1)}%</span>}
     </div>
     <button type="button" className="hdr-pill" onClick={() => setGlobeMode(prev => prev === 'moon' ? 'earth' : 'moon')}>{globeMode === 'moon' ? 'Show Earth · choose birthplace' : 'Show Moon'}</button>
-    {globeMode === 'earth' ? <DotmatrixGlobe size={earthSize} selectedKey={selectedKey} onSelect={onSelect} hoverKey={hoverKey} onHoverKey={onHoverKey} />
+    {globeMode === 'earth' ? <DotmatrixGlobe size={earthSize} selectedKey={selectedKey} onSelect={onSelect} />
       : <><canvas ref={canvasRef} style={{ width: '100%', maxWidth: size, aspectRatio: '1' }} role="img" aria-label={phase ? `${phase.phase} Moon, ${(phase.illuminationFloat * 100).toFixed(1)} percent illuminated` : 'Moon phase unavailable'} />
         {phase && <p>{phase.phase} Moon · {(phase.illuminationFloat * 100).toFixed(1)}% lit<br /><small>{phase.lunarDay.toFixed(2)} days since New Moon · geocentric view</small></p>}
         {error && <p role="status">Moon phase unavailable: {error}</p>}

@@ -1275,93 +1275,13 @@ body::before {
 }
 
 /* ============================================================
-   GLOBE
+   GLOBE — the globe's own rules live in globe.css
    ============================================================ */
 .landing-right {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
-}
-.glb {
-  position: relative;
-  border-radius: 50%;
-}
-.glb-canvas {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-.glb-cities { position: absolute; inset: 0; }
-.glb-city {
-  position: absolute;
-  top: 0; left: 0;
-  width: 18px;
-  height: 18px;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.16s ease, opacity 0.16s ease;
-  will-change: transform, opacity;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-.glb-pin {
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: oklch(0.85 0.012 80);
-  box-shadow:
-    0 0 6px oklch(0.85 0.012 80 / 0.55),
-    0 0 0 1px oklch(0.10 0.010 60) inset;
-  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-.glb-city:hover .glb-pin {
-  background: oklch(0.96 0.012 80);
-  box-shadow:
-    0 0 14px oklch(0.96 0.012 80 / 0.8),
-    0 0 0 1px oklch(0.10 0.010 60) inset;
-  transform: scale(1.4);
-}
-.glb-city.is-sel .glb-pin {
-  background: oklch(0.98 0.05 60);
-  box-shadow:
-    0 0 18px oklch(0.95 0.10 60 / 0.85),
-    0 0 0 2px oklch(0.10 0.010 60) inset;
-  transform: scale(1.6);
-}
-.glb-ring {
-  position: absolute;
-  inset: -8px;
-  border: 1px solid oklch(0.95 0.012 80 / 0.7);
-  border-radius: 50%;
-  animation: ring-pulse 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes ring-pulse {
-  0%, 100% { transform: scale(1); opacity: 0.7; }
-  50%      { transform: scale(1.3); opacity: 0.2; }
-}
-.glb-readout {
-  position: absolute;
-  bottom: -56px;
-  left: 0; right: 0;
-  text-align: center;
-}
-.glb-readout-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 22px;
-  color: var(--ink);
-}
-.glb-readout-meta {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.10em;
-  color: var(--ink-dim);
-  margin-top: 4px;
 }
 .landing-cred {
   margin-top: 80px;
@@ -2971,11 +2891,6 @@ body::before {
 .moon-phase-globe { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .moon-phase-icon { display: flex; align-items: center; gap: 12px; color: #a9f6d7; font-size: 12px; }
 .moon-phase-icon canvas { width: 64px; height: 64px; filter: drop-shadow(0 0 8px #88f4cb66); }
-.glb { touch-action: none; max-width: 100%; cursor: grab; }
-.glb:active { cursor: grabbing; }
-.glb-cities { pointer-events: none; }
-.glb-readout { pointer-events: none; }
-.glb-city { transition: opacity .16s ease; }
 .birth-wheel { text-align: center; height: 78px; padding: 3px 6px; border-radius: 8px; background: #ffffff06; touch-action: none; cursor: ns-resize; user-select: none; }
 .wheel-current { color: var(--ink); border-top: 1px solid #a9f6d74a; border-bottom: 1px solid #a9f6d74a; line-height: 26px; }
 .wheel-neighbor { font-size: 12px; line-height: 21px; color: var(--ink-dim); }
@@ -2989,15 +2904,13 @@ body::before {
 .behavioral-page h2 { font-size: 20px; }
 .behavior-source { color: #a9f6d7; }
 .behavior-expanded p { white-space: pre-wrap; }
-@media (max-width: 600px) { .rs-hdr-r { flex-wrap: wrap; } .birth-wheel { min-width: 48px; } .glb { overflow: visible; } .glb-readout-meta { max-width: 320px; margin: auto; } }
+@media (max-width: 600px) { .rs-hdr-r { flex-wrap: wrap; } .birth-wheel { min-width: 48px; } }
 
 .landing-left, .landing-right, .landing-form, .lf-set, .pk { min-width: 0; }
 .lf-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
-.moon-phase-globe .glb { margin-bottom: 70px; }
 @media (max-width: 1000px) { .landing-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .landing { padding: 24px 20px 60px; } .calendar-label { flex-wrap: wrap; } .lf-submit { width: 100%; } }
 
-.glb-cities { overflow: clip; border-radius: 50%; }
 
 .previous-behavior .saved-reading { white-space: pre-wrap; overflow-wrap: anywhere; }
 

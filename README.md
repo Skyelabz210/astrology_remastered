@@ -11,7 +11,7 @@ observations exact or establish the truth of an astrological interpretation.
 ## Verification
 
 ```
-7885/7885 assertions · full ecliptic sweep 1,296,000 points, 0 mismatches · 21/21 core modules float-free
+7997/7997 assertions · full ecliptic sweep 1,296,000 points, 0 mismatches · 21/21 core modules float-free
 ```
 
 The assertion total above was reported by the full suite for the phase-direction

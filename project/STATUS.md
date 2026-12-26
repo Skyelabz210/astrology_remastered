@@ -29,7 +29,8 @@ labelled as such in the UI.
 | Ledger import + schema | `src/ledger/` | DEFINED | production inputs |
 | Synthetic ephemeris | `src/demo/` (`astro.jsx`) | PRESENTATION | demonstration mode only |
 | Console / reading UI | `*.html`, `*-view.jsx` | PRESENTATION | production UI |
-| Landing globe zodiac stencil | `zodiac-globe.js`, `globe.jsx` | PRESENTATION | decorative UI element |
+| Landing globe zodiac stencil | `zodiac-globe.js` | PRESENTATION · not drawn: the birthplace globe is a location canvas and carries no decorative overlay; the stencil logic and its tests are kept | decorative UI element, currently unused |
+| Birthplace globe picker | `globe.jsx`, `globe.css`, `src/present/globe-picker.js`, `src/present/land-mask.js` | PRESENTATION · tests pin that a tap never silently selects a different place | production UI (birthplace selection) |
 | Eclipse series + geophysics | `eclipses.js`, `eclipse-view.jsx` | FLOAT PRESENTATION · verified against the vendored ephemeris by geometric invariant (zenith over every sublunar point; Sun above the horizon at every greatest-eclipse point, 1970–2030) | production calculations |
 | Voice narration (ElevenLabs + SpeechSynthesis) | `elevenlabs.js`, `voice.jsx` | PRESENTATION | optional voice output |
 | Whole-chart narrative | `narrative.jsx` | PRESENTATION | composed from computed chart values |
