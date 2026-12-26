@@ -18,7 +18,9 @@
     "types:generate": "node tools/core-types.mjs",
     "types:check": "node tools/core-types.mjs --check && tsc -p tsconfig.types.json",
     "eclipses:generate": "node tools/build-eclipse-catalogue.mjs",
-    "eclipses:check": "node tools/build-eclipse-catalogue.mjs --check"
+    "eclipses:check": "node tools/build-eclipse-catalogue.mjs --check",
+    "landmask:generate": "node tools/build-land-mask.mjs",
+    "landmask:check": "node tools/build-land-mask.mjs --check"
   },
   "devDependencies": {
     "@babel/core": "^8.0.1",
